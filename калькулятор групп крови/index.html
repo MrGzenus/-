@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#b71c1c">
+<meta name="description" content="Справочник по группам крови и резус-фактору. Калькулятор вероятности группы крови и резуса будущего ребёнка.">
+<title>Группы крови и резус-фактор — справочник и калькулятор</title>
+<style>
+  :root{
+    --red:#d32f2f;
+    --red-dark:#b71c1c;
+    --red-light:#ffebee;
+    --bg:#f4f6f9;
+    --card:#ffffff;
+    --text:#1f2933;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --ok:#059669;
+    --no:#dc2626;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding-left:max(20px, env(safe-area-inset-left));
+    padding-right:max(20px, env(safe-area-inset-right));
+  }
+
+  header{
+    background:linear-gradient(135deg,#b71c1c 0%,#e53935 55%,#ef5350 100%);
+    color:#fff;
+    padding:48px 0 56px;
+    padding-top:max(48px, env(safe-area-inset-top));
+    box-shadow:0 4px 24px rgba(183,28,28,.25);
+  }
+  header h1{margin:0 0 8px;font-size:clamp(22px,4vw,36px);font-weight:700;letter-spacing:-.5px;}
+  header .sub{margin:0;opacity:.92;font-size:16px;}
+
+  main{padding:32px 0 60px;}
+
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    padding:28px;
+    margin-bottom:24px;
+    box-shadow:0 2px 12px rgba(15,23,42,.06);
+    border:1px solid var(--line);
+  }
+  .card h2{
+    margin:0 0 20px;
+    font-size:22px;
+    font-weight:700;
+    display:flex;align-items:center;gap:10px;
+  }
+  .card h3{font-size:17px;margin:0 0 12px;font-weight:600;}
+
+  /* ---------- Калькулятор ---------- */
+  .parents{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-bottom:24px;
+  }
+  .parent{
+    background:#fafbfc;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:18px;
+  }
+  .parent h3{color:var(--red-dark);margin-bottom:16px;}
+
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--muted);
+    margin-bottom:14px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+  }
+  label:last-child{margin-bottom:0;}
+
+  select{
+    display:block;
+    width:100%;
+    margin-top:8px;
+    padding:12px 36px 12px 12px;
+    font-size:16px;
+    font-family:inherit;
+    font-weight:500;
+    color:var(--text);
+    background-color:#fff;
+    background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3e%3cpath fill='%236b7280' d='M1.41 0L6 4.59 10.59 0 12 1.41l-6 6-6-6z'/%3e%3c/svg%3e");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    appearance:none;
+    -webkit-appearance:none;
+    transition:border-color .15s, box-shadow .15s;
+    text-transform:none;
+    letter-spacing:normal;
+    min-height:48px;
+    touch-action:manipulation;
+  }
+  select:focus{
+    outline:none;
+    border-color:var(--red);
+    box-shadow:0 0 0 3px rgba(211,47,47,.14);
+  }
+  select:active{border-color:var(--red);}
+
+  /* ---------- Сводки ---------- */
+  .summary-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-bottom:24px;
+  }
+  .summary-box{
+    background:#fafbfc;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+  }
+  .summary-box h4{
+    margin:0 0 14px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+  .summary-row{margin-bottom:11px;}
+  .summary-row:last-child{margin-bottom:0;}
+  .summary-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:8px;
+    font-size:15px;
+    margin-bottom:5px;
+  }
+  .summary-top .lbl{
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .summary-top .pct{
+    font-variant-numeric:tabular-nums;
+    font-weight:700;
+    font-size:15px;
+  }
+  .summary-bar{
+    height:7px;
+    background:#eef1f5;
+    border-radius:5px;
+    overflow:hidden;
+  }
+  .summary-fill{
+    height:100%;
+    border-radius:5px;
+    transition:width .45s cubic-bezier(.4,0,.2,1);
+  }
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex-shrink:0;}
+
+  /* ---------- Комбинированные результаты ---------- */
+  .results-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    flex-wrap:wrap;gap:8px;
+    margin-bottom:16px;
+    padding-top:20px;
+    border-top:1px dashed var(--line);
+  }
+  .results-head h3{margin:0;font-size:18px;}
+  .results-head .hint{font-size:13px;color:var(--muted);}
+
+  .top-note{
+    background:var(--red-light);
+    border-left:4px solid var(--red);
+    border-radius:8px;
+    padding:12px 16px;
+    font-size:15px;
+    margin-bottom:18px;
+  }
+  .top-note b{color:var(--red-dark);}
+
+  .res-list{display:grid;gap:12px;}
+  .res-item{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    background:#fff;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .res-item:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,23,42,.08);}
+  .res-head{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .badge{
+    font-weight:700;
+    font-size:16px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .pct{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;}
+  .bar{
+    height:9px;
+    background:#eef1f5;
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .fill{
+    height:100%;
+    border-radius:6px;
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ---------- Таблицы ---------- */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:15px;
+    margin-top:6px;
+  }
+  th,td{
+    padding:11px 12px;
+    text-align:left;
+    border-bottom:1px solid var(--line);
+  }
+  th{
+    background:#f8fafc;
+    font-weight:700;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    color:var(--muted);
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafbfc;}
+
+  .table-scroll{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+    margin:0 -4px;
+    padding:0 4px;
+  }
+
+  .compat{
+    min-width:560px;
+    border-collapse:separate;
+    border-spacing:0;
+  }
+  .compat td, .compat th{text-align:center;padding:9px 6px;font-size:14px;}
+  .compat td:first-child, .compat th:first-child{
+    text-align:left;
+    font-weight:700;
+    position:sticky;
+    left:0;
+    background:#fff;
+    z-index:2;
+    box-shadow:4px 0 6px -4px rgba(15,23,42,.12);
+    white-space:nowrap;
+  }
+  .compat thead th:first-child{
+    background:#f8fafc;
+    z-index:3;
+  }
+  .compat tbody tr:hover td:first-child{background:#fafbfc;}
+  .yes{color:var(--ok);font-weight:700;}
+  .nope{color:var(--no);font-weight:700;opacity:.5;}
+
+  .info-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:16px;
+  }
+  .info-box{
+    background:#fafbfc;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+  }
+  .info-box h4{margin:0 0 6px;font-size:15px;color:var(--red-dark);}
+  .info-box p{margin:0;font-size:14px;color:#4b5563;}
+
+  .note{
+    font-size:13.5px;
+    color:var(--muted);
+    background:#f8fafc;
+    border-radius:10px;
+    padding:12px 16px;
+    margin-top:18px;
+    border:1px solid var(--line);
+  }
+
+  .scroll-hint{
+    display:none;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:6px;
+  }
+    footer{
+    text-align:center;
+    padding:28px 20px 40px;
+    color:var(--muted);
+    font-size:13.5px;
+    padding-bottom:max(40px, env(safe-area-inset-bottom));
+  }
+
+  /* ---------- Мобильная адаптация ---------- */
+  @media (max-width:720px){
+    .wrap{
+      padding-left:max(14px, env(safe-area-inset-left));
+      padding-right:max(14px, env(safe-area-inset-right));
+    }
+    header{
+      padding:32px 0 36px;
+      padding-top:max(32px, env(safe-area-inset-top));
+    }
+    header h1{font-size:22px;}
+    header .sub{font-size:14.5px;}
+    main{padding:20px 0 40px;}
+    .card{
+      padding:18px 16px;
+      border-radius:14px;
+      margin-bottom:16px;
+    }
+    .card h2{font-size:18px;margin-bottom:16px;}
+    .card h3{font-size:15.5px;}
+
+    .parents{
+      grid-template-columns:1fr;
+      gap:14px;
+      margin-bottom:20px;
+    }
+    .parent{padding:16px 14px;}
+
+    .summary-grid{
+      grid-template-columns:1fr;
+      gap:12px;
+      margin-bottom:20px;
+    }
+    .summary-box{padding:14px;}
+
+    .res-item{padding:13px 14px;}
+    .badge{font-size:15px;}
+    .pct{font-size:16px;}
+
+    .scroll-hint{display:block;}
+
+    table{font-size:14px;}
+    th,td{padding:9px 10px;}
+    th{font-size:12px;}
+    .info-box{padding:14px 16px;}
+    .info-box h4{font-size:14px;}
+    .info-box p{font-size:13.5px;}
+  }
+
+  @media (max-width:360px){
+    .res-head{flex-wrap:wrap;}
+    .badge{font-size:14px;}
+    .pct{font-size:15px;}
+    select{padding:11px 34px 11px 11px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>🩸 Группы крови и резус-фактор</h1>
+    <p class="sub">Справочник и калькулятор вероятности группы крови и резус-фактора будущего ребёнка</p>
+  </div>
+</header>
+
+<noscript>
+  <div class="wrap" style="padding:20px 0">
+    <div class="note">Для работы калькулятора нужен JavaScript.</div>
+  </div>
+</noscript>
+
+<main class="wrap">
+
+  <!-- ================= КАЛЬКУЛЯТОР ================= -->
+  <section class="card">
+    <h2>🧮 Калькулятор группы крови и резуса ребёнка</h2>
+
+    <div class="parents">
+      <div class="parent">
+        <h3>Родитель 1</h3>
+        <label>Группа крови (ABO)
+          <select id="p1abo">
+            <option value="O">I (0) — генотип OO</option>
+            <option value="A_AA">II (A) — генотип AA</option>
+            <option value="A_AO">II (A) — генотип AO</option>
+            <option value="A_ANY" selected>II (A) — генотип неизвестен</option>
+            <option value="B_BB">III (B) — генотип BB</option>
+            <option value="B_BO">III (B) — генотип BO</option>
+            <option value="B_ANY">III (B) — генотип неизвестен</option>
+            <option value="AB">IV (AB) — генотип AB</option>
+          </select>
+        </label>
+        <label>Резус-фактор
+          <select id="p1rh">
+            <option value="POS_DD">Rh+ — генотип DD</option>
+            <option value="POS_Dd">Rh+ — генотип Dd</option>
+            <option value="POS_ANY" selected>Rh+ — генотип неизвестен</option>
+            <option value="NEG">Rh− — генотип dd</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="parent">
+        <h3>Родитель 2</h3>
+        <label>Группа крови (ABO)
+          <select id="p2abo">
+            <option value="O">I (0) — генотип OO</option>
+            <option value="A_AA">II (A) — генотип AA</option>
+            <option value="A_AO">II (A) — генотип AO</option>
+            <option value="A_ANY">II (A) — генотип неизвестен</option>
+            <option value="B_BB">III (B) — генотип BB</option>
+            <option value="B_BO">III (B) — генотип BO</option>
+            <option value="B_ANY" selected>III (B) — генотип неизвестен</option>
+            <option value="AB">IV (AB) — генотип AB</option>
+[24.12.2026 1:18] Агуг: </select>
+        </label>
+        <label>Резус-фактор
+          <select id="p2rh">
+            <option value="POS_DD">Rh+ — генотип DD</option>
+            <option value="POS_Dd">Rh+ — генотип Dd</option>
+            <option value="POS_ANY" selected>Rh+ — генотип неизвестен</option>
+            <option value="NEG">Rh− — генотип dd</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-box">
+        <h4>Группа крови (ABO)</h4>
+        <div id="aboSummary"></div>
+      </div>
+      <div class="summary-box">
+        <h4>Резус-фактор</h4>
+        <div id="rhSummary"></div>
+      </div>
+    </div>
+
+    <div class="results-head">
+      <h3>Группа + резус вместе</h3>
+      <span class="hint">обновляется автоматически</span>
+    </div>
+
+    <div id="topNote"></div>
+    <div class="res-list" id="resList"></div>
+
+    <div class="note">
+      ⚠️ Расчёт основан на классических законах наследования (ABO и Rh) и не учитывает
+      редкие исключения: бомбейский фенотип, химеры, мутации. Если генотип неизвестен,
+      используется распределение по популяционным частотам аллелей
+      (O ≈ 0,67; A ≈ 0,22; B ≈ 0,11; D ≈ 0,61).
+    </div>
+  </section>
+
+  <!-- ================= СПРАВОЧНИК ================= -->
+  <section class="card">
+    <h2>📖 Что такое группа крови</h2>
+    <p>
+      Группа крови определяется набором <b>антигенов</b> на поверхности эритроцитов
+      и <b>антител</b> в плазме. Основная система — <b>ABO</b>, открытая Карлом
+      Ландштейнером в 1900 году. Два антигена — <b>A</b> и <b>B</b>, два антитела —
+      <b>α (анти-A)</b> и <b>β (анти-B)</b>.
+    </p>
+    <p>
+      <b>Резус-фактор</b> — антиген <b>D</b>. Если он есть — кровь резус-положительная (Rh+),
+      если нет — резус-отрицательная (Rh−). Наследуется независимо от группы крови.
+    </p>
+
+    <div class="table-scroll" style="margin-top:18px">
+      <table>
+        <thead>
+          <tr>
+            <th>Группа</th>
+            <th>Антигены</th>
+            <th>Антитела</th>
+            <th>Частота (≈)</th>
+            <th>Генотипы</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b>I (0)</b></td><td>нет</td><td>α и β</td><td>~45 %</td><td>OO</td></tr>
+          <tr><td><b>II (A)</b></td><td>A</td><td>β</td><td>~35 %</td><td>AA или AO</td></tr>
+          <tr><td><b>III (B)</b></td><td>B</td><td>α</td><td>~15 %</td><td>BB или BO</td></tr>
+          <tr><td><b>IV (AB)</b></td><td>A и B</td><td>нет</td><td>~5 %</td><td>AB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      Частоты усреднённые (Россия и Европа). В разных популяциях соотношение заметно
+      отличается: группа B чаще встречается в Южной Азии, группа O — у коренных народов Америки.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>🧬 Резус-фактор</h2>
+    <div class="info-grid">
+      <div class="info-box">
+        <h4>Rh+ (положительный)</h4>
+        <p>Антиген D присутствует. Генотип <b>DD</b> или <b>Dd</b>. Встречается примерно у <b>85 %</b> людей.</p>
+      </div>
+      <div class="info-box">
+        <h4>Rh− (отрицательный)</h4>
+        <p>Антигена D нет. Генотип <b>dd</b>. Встречается примерно у <b>15 %</b> людей.</p>
+      </div>
+      <div class="info-box">
+        <h4>Наследование</h4>
+        <p>Аллель <b>D</b> доминирует над <b>d</b>. Резус-отрицательный ребёнок (dd) может родиться только если оба родителя — носители аллеля d.</p>
+      </div>
+      <div class="info-box">
+        <h4>Резус-конфликт</h4>
+        <p>Возможен, если мать Rh−, а плод Rh+. Профилактика — введение антирезусного иммуноглобулина.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🔄 Совместимость при переливании эритроцитов</h2>
+    <p style="margin-top:-6px;color:var(--muted);font-size:14.5px">
+[24.12.2026 1:18] Агуг: Строки — кровь донора, столбцы — кровь реципиента.
+    </p>
+    <div class="scroll-hint">← таблицу можно прокрутить по горизонтали →</div>
+    <div class="table-scroll">
+      <table class="compat">
+        <thead>
+          <tr>
+            <th>Донор ↓ / Реципиент →</th>
+            <th>O−</th><th>O+</th><th>A−</th><th>A+</th>
+            <th>B−</th><th>B+</th><th>AB−</th><th>AB+</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>O−</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>O+</td><td class="nope">✗</td><td class="yes">✓</td><td class="nope">✗</td><td class="yes">✓</td><td class="nope">✗</td><td class="yes">✓</td><td class="nope">✗</td><td class="yes">✓</td></tr>
+          <tr><td>A−</td><td class="nope">✗</td><td class="nope">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="nope">✗</td><td class="nope">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>A+</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="yes">✓</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="yes">✓</td></tr>
+          <tr><td>B−</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>B+</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="yes">✓</td><td class="nope">✗</td><td class="yes">✓</td></tr>
+          <tr><td>AB−</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>AB+</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="nope">✗</td><td class="yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      O− — «универсальный донор», AB+ — «универсальный реципиент» для эритроцитов.
+      В современной медицине стараются переливать полностью совпадающую кровь.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>👨‍👩‍👧 Наследование группы крови</h2>
+    <div class="info-grid">
+      <div class="info-box">
+        <h4>Аллели</h4>
+        <p>За группу крови отвечают три аллеля: <b>A</b>, <b>B</b> и <b>O</b>. A и B доминируют над O, но кодоминантны между собой.</p>
+      </div>
+      <div class="info-box">
+        <h4>Кодоминирование</h4>
+        <p>Если человек получил один аллель A и один B, у него IV группа (AB) — проявляются оба антигена.</p>
+      </div>
+      <div class="info-box">
+        <h4>Ребёнок и родители</h4>
+        <p>У родителей с I группой (OO) может родиться только ребёнок с I группой. У родителей со II и III — ребёнок с любой из четырёх.</p>
+      </div>
+      <div class="info-box">
+        <h4>Самая редкая группа</h4>
+        <p>Реже всего встречается <b>AB−</b> (около 1 % людей). Бомбейский фенотип — примерно у 1 из 250 000 человек.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Материал носит справочный характер и не заменяет консультацию врача.
+</footer>
+
+<!-- ================= СКРИПТ КАЛЬКУЛЯТОРА ================= -->
+<script>
+const ABO_ALLELES = {
+  OO:['O','O'], AA:['A','A'], AO:['A','O'],
+  BB:['B','B'], BO:['B','O'], AB:['A','B']
+};
+const RH_ALLELES = { DD:['D','D'], Dd:['D','d'], dd:['d','d'] };
+
+const ABO_SETS = {
+  O:{OO:1},
+  A_AA:{AA:1},
+  A_AO:{AO:1},
+  A_ANY:{AA:0.143, AO:0.857},
+  B_BB:{BB:1},
+  B_BO:{BO:1},
+  B_ANY:{BB:0.073, BO:0.927},
+  AB:{AB:1}
+};
+const RH_SETS = {
+  POS_DD:{DD:1},
+  POS_Dd:{Dd:1},
+  POS_ANY:{DD:0.442, Dd:0.558},
+  NEG:{dd:1}
+};
+const ABO_LABEL = { O:'I (0)', A:'II (A)', B:'III (B)', AB:'IV (AB)' };
+const ABO_COLOR = { O:'#2563eb', A:'#d32f2f', B:'#059669', AB:'#7c3aed' };
+const RH_LABEL  = { '+':'Rh+', '−':'Rh−' };
+const RH_COLOR  = { '+':'#d32f2f', '−':'#64748b' };
+
+function cross(a1, a2){
+  const out = {};
+  for (const x of a1){
+    for (const y of a2){
+      const key = [x, y].sort().join('');
+      out[key] = (out[key] || 0) + 0.25;
+    }
+  }
+  return out;
+}
+function aboPhenotype(g){
+  if (g === 'OO') return 'O';
+  if (g === 'AB') return 'AB';
+  if (g.indexOf('A') !== -1) return 'A';
+  return 'B';
+}
+function rhPhenotype(g){ return g === 'dd' ? '−' : '+'; }
+
+function aboDistribution(setA, setB){
+  const dist = {};
+  for (const [g1, w1] of Object.entries(setA)){
+    for (const [g2, w2] of Object.entries(setB)){
+      const ch = cross(ABO_ALLELES[g1], ABO_ALLELES[g2]);
+      for (const [g, p] of Object.entries(ch)){
+        const ph = aboPhenotype(g);
+        dist[ph] = (dist[ph] || 0) + w1 * w2 * p;
+      }
+    }
+  }
+  return dist;
+}
+function rhDistribution(setA, setB){
+  const dist = {};
+  for (const [g1, w1] of Object.entries(setA)){
+    for (const [g2, w2] of Object.entries(setB)){
+      const ch = cross(RH_ALLELES[g1], RH_ALLELES[g2]);
+      for (const [g, p] of Object.entries(ch)){
+        const ph = rhPhenotype(g);
+        dist[ph] = (dist[ph] || 0) + w1 * w2 * p;
+      }
+    }
+  }
+  return dist;
+}
+
+function renderSummary(id, dist, labelMap, colorMap){
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  const entries = Object.entries(dist)
+    .filter(([,p]) => p > 0.0005)
+    .sort((a,b) => b[1] - a[1]);
+  if (!entries.length){
+    el.innerHTML = '<p style="margin:0;font-size:14px;color:var(--muted)">Нет данных</p>';
+    return;
+  }
+  for (const [key, p] of entries){
+    const pct = p * 100;
+    const color = colorMap[key] || '#94a3b8';
+    const label = labelMap[key] || key;
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.innerHTML =
+      '<div class="summary-top">' +
+        '<span class="lbl"><span class="dot" style="background:' + color + '"></span>' + label + '</span>' +
+        '<span class="pct">' + pct.toFixed(1) + ' %</span>' +
+      '</div>' +
+      '<div class="summary-bar"><div class="summary-fill" style="width:' + pct.toFixed(2) + '%;background:' + color + '"></div></div>';
+    el.appendChild(row);
+  }
+}
+
+function renderCombined(combos){
+  const list = document.getElementById('resList');
+  const topNote = document.getElementById('topNote');
+  list.innerHTML = '';
+  const visible = combos.filter(c => c.p > 0.0005);
+  if (!visible.length){
+    topNote.innerHTML = '';
+    list.innerHTML = '<p style="margin:0;font-size:14px;color:var(--muted)">Нет данных для расчёта</p>';
+    return;
+  }
+  const best = visible[0];
+  topNote.innerHTML =
+    '<div class="top-note">Наиболее вероятный вариант: <b>' +
+    ABO_LABEL[best.abo] + ' ' + RH_LABEL[best.rh] + '</b> — ' +
+    (best.p * 100).toFixed(1) + ' %</div>';
+  for (const c of visible){
+    const pct = c.p * 100;
+    const color = ABO_COLOR[c.abo];
+    const item = document.createElement('div');
+    item.className = 'res-item';
+    item.innerHTML =
+      '<div class="res-head">' +
+        '<span class="badge"><span class="dot" style="background:' + color + '"></span>' +
+        ABO_LABEL[c.abo] + ' ' + RH_LABEL[c.rh] + '</span>' +
+        '<span class="pct">' + pct.toFixed(1) + ' %</span>' +
+      '</div>' +
+      '<div class="bar"><div class="fill" style="width:' + pct.toFixed(2) + '%;background:' + color + '"></div></div>';
+    list.appendChild(item);
+  }
+}
+
+function update(){
+  const a1 = ABO_SETS[document.getElementById('p1abo').value];
+  const a2 = ABO_SETS[document.getElementById('p2abo').value];
+  const r1 = RH_SETS[document.getElementById('p1rh').value];
+  const r2 = RH_SETS[document.getElementById('p2rh').value];
+
+  const aboDist = aboDistribution(a1, a2);
+  const rhDist  = rhDistribution(r1, r2);
+  renderSummary('aboSummary', aboDist, ABO_LABEL, ABO_COLOR);
+  renderSummary('rhSummary',  rhDist,  RH_LABEL,  RH_COLOR);
+
+  const combos = [];
+  for (const [abo, pA] of Object.entries(aboDist)){
+    for (const [rh, pR] of Object.entries(rhDist)){
+      combos.push({ abo, rh, p: pA * pR });
+    }
+  }
+  combos.sort((x, y) => y.p - x.p);
+  renderCombined(combos);
+}
+
+['p1abo','p2abo','p1rh','p2rh'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('change', update);
+  el.addEventListener('input', update);
+});
+update();
+</script>
+
+</body>
+</html>
