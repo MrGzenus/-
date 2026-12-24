@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://blood type calculator.ru/sitemap.xml
